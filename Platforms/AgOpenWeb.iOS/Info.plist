@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>UIDeviceFamily</key>
+    <array>
+        <integer>1</integer>
+        <integer>2</integer>
+    </array>
+    <key>UIRequiredDeviceCapabilities</key>
+    <array>
+        <string>arm64</string>
+    </array>
+    <key>XSAppIconAssets</key>
+    <string>Assets.xcassets/AppIcon.appiconset</string>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UIStatusBarHidden</key>
+    <true/>
+    <key>UIRequiresFullScreen</key>
+    <true/>
+    <key>UIViewControllerBasedStatusBarAppearance</key>
+    <false/>
+    <!-- The scene lifecycle (required for apps built with the iOS 27 SDK): one window scene,
+         SceneDelegate, no multiple windows. -->
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key>
+        <false/>
+        <key>UISceneConfigurations</key>
+        <dict>
+            <key>UIWindowSceneSessionRoleApplication</key>
+            <array>
+                <dict>
+                    <key>UISceneConfigurationName</key>
+                    <string>Default Configuration</string>
+                    <key>UISceneDelegateClassName</key>
+                    <string>SceneDelegate</string>
+                </dict>
+            </array>
+        </dict>
+    </dict>
+    <key>UILaunchStoryboardName</key>
+    <string>LaunchScreen</string>
+    <!-- Export compliance: app implements no encryption and uses only (exempt)
+         OS-provided HTTPS at most. Declaring this here auto-answers the App Store
+         Connect encryption prompt on every upload. -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+    <!-- Let the WKWebView (thin launcher mode) load the in-process http://localhost host. -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <!-- The VT card's gateways on the network: found by Bonjour (SharpIsoTerm's AowLinkBrowser);
+         iOS asks the user once for the local network. -->
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>AgOpenWeb looks for ISOBUS gateways and machine modules on the tractor's network.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_aowlink._tcp</string>
+    </array>
+    <!-- Privacy purpose strings. Apple's static scanner (ITMS-90683) requires the
+         keys for frameworks the binary references even though AgOpenWeb does not
+         use the underlying features. GPS comes from external hardware over UDP,
+         not CoreLocation/CoreBluetooth. Kept from the Avalonia build; harmless. -->
+    <key>NSCalendarsUsageDescription</key>
+    <string>AgOpenWeb does not access your calendar.</string>
+    <key>NSContactsUsageDescription</key>
+    <string>AgOpenWeb does not access your contacts.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>AgOpenWeb does not use the microphone; it only plays guidance alert sounds.</string>
+    <key>NSAppleMusicUsageDescription</key>
+    <string>AgOpenWeb does not access your media library; it only plays its own guidance alert sounds.</string>
+    <key>NSSiriUsageDescription</key>
+    <string>AgOpenWeb does not use Siri.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>AgOpenWeb receives position from external GPS hardware over the network and does not use device location services.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>AgOpenWeb receives position from external GPS hardware over the network and does not use device location services.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>AgOpenWeb does not use Bluetooth; it communicates with field hardware over the network.</string>
+</dict>
+</plist>

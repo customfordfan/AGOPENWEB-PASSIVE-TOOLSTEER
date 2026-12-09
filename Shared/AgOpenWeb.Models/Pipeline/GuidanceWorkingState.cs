@@ -1,0 +1,83 @@
+// AgOpenWeb
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using AgOpenWeb.Models.Base;
+using AgOpenWeb.Models.Track;
+
+namespace AgOpenWeb.Models.Pipeline;
+
+/// <summary>
+/// Cycle-worker-owned mirror of <see cref="State.GuidanceState"/>.
+/// Plain POCO: no ObservableObject, no PropertyChanged, no UI thread awareness.
+/// Single-writer — the cycle worker mutates freely. Never touched on the UI thread.
+/// See <c>Plans/threading_model.svg</c> (yellow WorkingState box).
+/// </summary>
+public class GuidanceWorkingState
+{
+    // Active track (unified Track model)
+    public Track.Track? ActiveTrack { get; set; }
+    public bool IsGuidanceActive { get; set; }
+
+    // Cross-track error (meters, positive = right of line)
+    public double CrossTrackError { get; set; }
+    public double HeadingError { get; set; }
+
+    // Steering output (degrees)
+    public double SteerAngle { get; set; }
+
+    // Raw values for UDP transmission
+    public short SteerAngleRaw { get; set; }
+    public short DistanceOffRaw { get; set; } // mm
+
+    // Pure Pursuit state (persisted between frames)
+    public double PpIntegral { get; set; }
+    public double PpPivotDistanceError { get; set; }
+    public double PpPivotDistanceErrorLast { get; set; }
+    public int PpCounter { get; set; }
+
+    // Visualization points
+    public Vec2 GoalPoint { get; set; }
+    // True when GoalPoint is meaningful this cycle: the engaged steering target, or in
+    // free-drive the display-only target the steering would chase if engaged now (#95).
+    public bool HasGoalPoint { get; set; }
+    public Vec2 RadiusPoint { get; set; }
+    public double PurePursuitRadius { get; set; }
+
+    // Direction relative to track.
+    // Default matches GuidanceState — the backing field defaults to false at construction,
+    // and only Reset() sets it to true (the "assume aligned" post-reset convention).
+    public bool IsHeadingSameWay { get; set; }
+    public bool IsReverse { get; set; }
+
+    // Line offset (how many passes from original)
+    public int HowManyPathsAway { get; set; }
+
+    // Fine nudge offset in meters, added on top of the whole-pass offset from HowManyPathsAway.
+    public double NudgeOffset { get; set; }
+
+    public string CurrentLineLabel { get; set; } = "1L";
+
+    // Contour mode
+    public bool IsContourMode { get; set; }
+
+    public void Reset()
+    {
+        ActiveTrack = null;
+        IsGuidanceActive = false;
+        CrossTrackError = HeadingError = SteerAngle = 0;
+        SteerAngleRaw = DistanceOffRaw = 0;
+        PpIntegral = PpPivotDistanceError = PpPivotDistanceErrorLast = 0;
+        PpCounter = 0;
+        GoalPoint = new Vec2();
+        HasGoalPoint = false;
+        RadiusPoint = new Vec2();
+        PurePursuitRadius = 0;
+        IsHeadingSameWay = true;
+        IsReverse = false;
+        HowManyPathsAway = 0;
+        NudgeOffset = 0;
+        CurrentLineLabel = "1L";
+        IsContourMode = false;
+    }
+}

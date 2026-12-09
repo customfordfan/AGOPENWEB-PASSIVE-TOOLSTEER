@@ -1,0 +1,86 @@
+// AgOpenWeb
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Collections.Generic;
+using AgOpenWeb.Models.Base;
+using AgOpenWeb.Models.State;
+using AgOpenWeb.Models.Track;
+
+namespace AgOpenWeb.Models.Pipeline;
+
+/// <summary>
+/// Immutable per-cycle snapshot of <see cref="YouTurnWorkingState"/>.
+/// Built by the cycle worker at end-of-tick, consumed on the UI thread by
+/// ApplyGpsCycleResult to mirror onto <see cref="State.YouTurnState"/>.
+/// List-valued fields use <see cref="IReadOnlyList{T}"/> so consumers can't
+/// mutate working-state storage through the snapshot reference.
+/// See <c>Plans/threading_model.svg</c> (cycle stage 3 — Emit snapshot).
+/// </summary>
+public record YouTurnSnapshot
+{
+    // Enable/trigger
+    public bool IsEnabled { get; init; }
+    public bool IsTriggered { get; init; }
+    public bool IsExecuting { get; init; }
+
+    // Turn path
+    public IReadOnlyList<Vec3>? TurnPath { get; init; }
+    public int PathIndex { get; init; }
+    public Vec3? ArcStart { get; init; }
+
+    // Direction
+    public bool IsTurnLeft { get; init; }
+    public bool LastTurnWasLeft { get; init; }
+
+    // Distance tracking
+    public double DistanceToHeadland { get; init; }
+    public double DistanceToTrigger { get; init; }
+
+    // Next track after turn
+    public Track.Track? NextTrack { get; init; }
+
+    // Completion tracking
+    public Vec2? LastCompletionPosition { get; init; }
+    public bool HasCompletedFirstTurn { get; init; }
+
+    // Counter for stability
+    public int YouTurnCounter { get; init; }
+
+    public bool WasHeadingSameWayAtTurnStart { get; init; }
+
+    public double NextTrackTurnOffset { get; init; }
+
+    public int? ReturnPassTargetPath { get; init; }
+
+    public IReadOnlyList<int>? SnakeSequence { get; init; }
+    public int SnakeIndex { get; init; }
+
+    // Alternative skip pattern (#111).
+    public int AltSign { get; init; }
+    public int AltBaseWidth { get; init; }
+    public int AltWidth { get; init; }
+    public int AltTurnSkips { get; init; }
+    public bool AltPrevBig { get; init; }
+
+    public TractorZone CurrentZone { get; init; }
+
+    /// <summary>
+    /// One-shot direction override mirrored from
+    /// <see cref="YouTurnWorkingState.NextUTurnDirectionLeftOverride"/>.
+    /// Surfaced on the snapshot so the UI can drop its own cache the
+    /// cycle after the state machine consumes and clears the override —
+    /// without this signal, the UI's value gets re-written into the
+    /// working state every cycle and biases the next auto-armed turn
+    /// with the operator's stale intent.
+    /// </summary>
+    public bool? NextUTurnDirectionLeftOverride { get; init; }
+
+    /// <summary>
+    /// True on the single cycle where a turn just completed — used by the UI
+    /// to reset its TrackGuidanceState cache so the new offset track is
+    /// searched globally rather than resumed from the pre-turn index. Replaces
+    /// the legacy flat <c>GpsCycleResult.YouTurnCompleted</c> field.
+    /// </summary>
+    public bool JustCompleted { get; init; }
+}

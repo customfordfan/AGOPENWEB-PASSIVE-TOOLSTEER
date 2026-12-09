@@ -1,0 +1,94 @@
+// AgOpenWeb
+// Copyright (C) 2024-2025 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using AgOpenWeb.Models.State;
+using CommunityToolkit.Mvvm.Input;
+
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace AgOpenWeb.ViewModels;
+
+/// <summary>
+/// Configuration dialog commands - profiles, settings dialogs.
+/// </summary>
+public partial class MainViewModel
+{
+    private void InitializeConfigurationCommands()
+    {
+        // Split Vehicle / Tool configuration dialogs — chained sub-dialogs of the
+        // picker. A single ConfigurationViewModel backs both (they edit the same live
+        // store). Pushed onto the chain so Back returns to the picker.
+        ShowVehicleConfigDialogCommand = new RelayCommand(() =>
+        {
+            EnsureConfigurationViewModel();
+            PushChainDialog(DialogType.VehicleConfig);
+        });
+
+        ShowToolConfigDialogCommand = new RelayCommand(() =>
+        {
+            EnsureConfigurationViewModel();
+            PushChainDialog(DialogType.ToolConfig);
+        });
+
+        // Smart WAS calibration dialog
+        ShowSmartWasCommand = new RelayCommand(() =>
+        {
+            SmartWasViewModel ??= new SmartWasViewModel(
+                _smartWasService,
+                _configurationService,
+                _udpService,
+                _autoSteerService,
+                _dispatcher);
+            State.UI.ShowDialog(DialogType.SmartWas);
+        });
+    }
+
+    /// <summary>
+    /// Lazily construct the shared ConfigurationViewModel that backs both the
+    /// Vehicle and Tool dialogs, wiring CloseRequested (Apply/Cancel) to hide
+    /// whichever split dialog is open.
+    /// </summary>
+    private void EnsureConfigurationViewModel()
+    {
+        if (ConfigurationViewModel != null)
+            return;
+
+        ConfigurationViewModel = new ConfigurationViewModel(_configurationService);
+        // Apply/Cancel inside the config dialog dismiss the whole config chain back
+        // to the map (the picker has already applied the profile selection).
+        ConfigurationViewModel.CloseRequested += (s, e) => CloseChain();
+    }
+
+    /// <summary>
+    /// Lazily construct the AutoSteer config child VM without showing the native
+    /// panel. The remote (web) AutoSteer panel routes its hardware-push actions
+    /// (Send&amp;Save, Zero-WAS, Reset, free-drive) through this same VM so the
+    /// PGN/MarkChanged/free-drive logic is never duplicated.
+    /// </summary>
+    public void EnsureAutoSteerConfigViewModel()
+    {
+        AutoSteerConfigViewModel ??= new AutoSteerConfigViewModel(
+            _configurationService,
+            _udpService,
+            _autoSteerService,
+            ShowSteerWizard,
+            () => ShowSmartWasCommand?.Execute(null));
+    }
+
+    /// <summary>
+    /// Lazily construct the Smart-WAS calibration child VM without showing the native
+    /// dialog. The remote (web) Smart-WAS dialog routes Start/Stop/Reset/Apply through
+    /// this same VM so the WAS-offset write + PGN push + buffer-correction logic is
+    /// shared with native, not duplicated.
+    /// </summary>
+    public void EnsureSmartWasViewModel()
+    {
+        SmartWasViewModel ??= new SmartWasViewModel(
+            _smartWasService,
+            _configurationService,
+            _udpService,
+            _autoSteerService,
+            _dispatcher);
+    }
+}

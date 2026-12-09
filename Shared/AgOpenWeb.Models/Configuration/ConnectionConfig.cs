@@ -1,0 +1,285 @@
+// AgOpenWeb
+// Copyright (C) 2024-2025 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace AgOpenWeb.Models.Configuration;
+
+/// <summary>
+/// Network and communication configuration.
+/// Replaces: NTRIP and AgShare parts of AppSettings
+/// </summary>
+public class ConnectionConfig : ObservableObject
+{
+    // NTRIP
+    private string _ntripCasterHost = string.Empty;
+    public string NtripCasterHost
+    {
+        get => _ntripCasterHost;
+        set => SetProperty(ref _ntripCasterHost, value);
+    }
+
+    private int _ntripCasterPort = 2101;
+    public int NtripCasterPort
+    {
+        get => _ntripCasterPort;
+        set => SetProperty(ref _ntripCasterPort, value);
+    }
+
+    private string _ntripMountPoint = string.Empty;
+    public string NtripMountPoint
+    {
+        get => _ntripMountPoint;
+        set => SetProperty(ref _ntripMountPoint, value);
+    }
+
+    private string _ntripUsername = string.Empty;
+    public string NtripUsername
+    {
+        get => _ntripUsername;
+        set => SetProperty(ref _ntripUsername, value);
+    }
+
+    private string _ntripPassword = string.Empty;
+    public string NtripPassword
+    {
+        get => _ntripPassword;
+        set => SetProperty(ref _ntripPassword, value);
+    }
+
+    private bool _ntripAutoConnect;
+    public bool NtripAutoConnect
+    {
+        get => _ntripAutoConnect;
+        set => SetProperty(ref _ntripAutoConnect, value);
+    }
+
+    // AgShare
+    private string _agShareServer = "https://agshare.agopengps.com";
+    public string AgShareServer
+    {
+        get => _agShareServer;
+        set => SetProperty(ref _agShareServer, value);
+    }
+
+    private string _agShareApiKey = string.Empty;
+    public string AgShareApiKey
+    {
+        get => _agShareApiKey;
+        set => SetProperty(ref _agShareApiKey, value);
+    }
+
+    private bool _agShareEnabled;
+    public bool AgShareEnabled
+    {
+        get => _agShareEnabled;
+        set => SetProperty(ref _agShareEnabled, value);
+    }
+
+    // RTCM corrections go to the GPS module's own address when it is known. On: always
+    // broadcast them to the modules' subnet, as AgIO does, for a setup where something
+    // other than the module sending positions needs them too.
+    private bool _rtcmBroadcast;
+    public bool RtcmBroadcast
+    {
+        get => _rtcmBroadcast;
+        set => SetProperty(ref _rtcmBroadcast, value);
+    }
+
+    // PGN 100, corrected position (Network IO, #337): sent on every fix to the module subnet
+    // and to AgIO's loopback port, for seed monitors, rate controllers and GPS_Out. With it,
+    // PGN 214 (speed, heading, fix quality) to AgIO's GPS loopback port for GPS_Out (#364).
+    private bool _sendCorrectedPosition;
+    public bool SendCorrectedPosition
+    {
+        get => _sendCorrectedPosition;
+        set => SetProperty(ref _sendCorrectedPosition, value);
+    }
+
+    // NTRIP on/off (Network IO). Off: no connection to a caster at all, for work where
+    // there is no mobile coverage and the connection would only keep retrying.
+    private bool _ntripEnabled = true;
+    public bool NtripEnabled
+    {
+        get => _ntripEnabled;
+        set => SetProperty(ref _ntripEnabled, value);
+    }
+
+    // NTRIP profile per field (a loaded field switches the profile) instead of one profile
+    // with a fallback service.
+    private bool _ntripProfilePerField;
+    public bool NtripProfilePerField
+    {
+        get => _ntripProfilePerField;
+        set => SetProperty(ref _ntripProfilePerField, value);
+    }
+
+    private bool _ntripModeNoticeShown;
+    public bool NtripModeNoticeShown
+    {
+        get => _ntripModeNoticeShown;
+        set => SetProperty(ref _ntripModeNoticeShown, value);
+    }
+
+    // GPS Mode
+    private bool _isDualGps;
+    public bool IsDualGps
+    {
+        get => _isDualGps;
+        set => SetProperty(ref _isDualGps, value);
+    }
+
+    private int _gpsUpdateRate = 10;
+    public int GpsUpdateRate
+    {
+        get => _gpsUpdateRate;
+        set => SetProperty(ref _gpsUpdateRate, value);
+    }
+
+    private bool _useRtk = true;
+    public bool UseRtk
+    {
+        get => _useRtk;
+        set => SetProperty(ref _useRtk, value);
+    }
+
+    // Dual Antenna Settings
+    private double _dualHeadingOffset = 0.0; // AgOpenGPS setGPS_dualHeadingOffset (#112)
+    public double DualHeadingOffset
+    {
+        get => _dualHeadingOffset;
+        set => SetProperty(ref _dualHeadingOffset, value);
+    }
+
+    private double _dualReverseDistance = 0.25;
+    public double DualReverseDistance
+    {
+        get => _dualReverseDistance;
+        set => SetProperty(ref _dualReverseDistance, value);
+    }
+
+    private bool _autoDualFix;
+    public bool AutoDualFix
+    {
+        get => _autoDualFix;
+        set => SetProperty(ref _autoDualFix, value);
+    }
+
+    private double _dualSwitchSpeed = 1.2;
+    public double DualSwitchSpeed
+    {
+        get => _dualSwitchSpeed;
+        set => SetProperty(ref _dualSwitchSpeed, value);
+    }
+
+    // Single Antenna Settings
+    private double _minGpsStep = 0.05;
+    public double MinGpsStep
+    {
+        get => _minGpsStep;
+        set => SetProperty(ref _minGpsStep, value);
+    }
+
+    private double _fixToFixDistance = 0.5;
+    public double FixToFixDistance
+    {
+        get => _fixToFixDistance;
+        set => SetProperty(ref _fixToFixDistance, value);
+    }
+
+    // GPS share of the IMU/GPS heading fusion, 0–1 (the web slider). AgOpenGPS default
+    // 30% GPS = fusionWeight 0.06; see GpsHeadingFusionService.FusionShareToWeight (#112).
+    private double _headingFusionWeight = 0.3;
+    public double HeadingFusionWeight
+    {
+        get => _headingFusionWeight;
+        set => SetProperty(ref _headingFusionWeight, value);
+    }
+
+    private bool _reverseDetection = true;
+    public bool ReverseDetection
+    {
+        get => _reverseDetection;
+        set => SetProperty(ref _reverseDetection, value);
+    }
+
+    // Heading Source (0=GPS, 1=Dual, 2=IMU, 3=Fusion) - may not be needed with new layout
+    private int _headingSource;
+    public int HeadingSource
+    {
+        get => _headingSource;
+        set => SetProperty(ref _headingSource, value);
+    }
+
+    // RTK Monitoring
+    private int _minFixQuality = 4;
+    public int MinFixQuality
+    {
+        get => _minFixQuality;
+        set => SetProperty(ref _minFixQuality, value);
+    }
+
+    private bool _rtkLostAlarm = true;
+    public bool RtkLostAlarm
+    {
+        get => _rtkLostAlarm;
+        set => SetProperty(ref _rtkLostAlarm, value);
+    }
+
+    private int _rtkLostAction; // 0=Warn, 1=Pause AutoSteer, 2=Stop Sections
+    public int RtkLostAction
+    {
+        get => _rtkLostAction;
+        set => SetProperty(ref _rtkLostAction, value);
+    }
+
+    private double _maxDifferentialAge = 5.0;
+    public double MaxDifferentialAge
+    {
+        get => _maxDifferentialAge;
+        set => SetProperty(ref _maxDifferentialAge, value);
+    }
+
+    private double _maxHdop = 2.0;
+    public double MaxHdop
+    {
+        get => _maxHdop;
+        set => SetProperty(ref _maxHdop, value);
+    }
+
+    // Module presence — which modules the user expects to be present.
+    // Drives the aggregate Module-status indicator in the top status strip:
+    //   Green  = every configured module currently OK
+    //   Yellow = ≥1 configured module currently OK, ≥1 absent
+    //   Red    = no configured module currently OK
+    // Toggle UI ships with the Network panel (next commit); defaults make
+    // first-launch behavior the same as the previous four-letter cluster.
+    private bool _isGpsConfigured = true;
+    public bool IsGpsConfigured
+    {
+        get => _isGpsConfigured;
+        set => SetProperty(ref _isGpsConfigured, value);
+    }
+
+    private bool _isImuConfigured = true;
+    public bool IsImuConfigured
+    {
+        get => _isImuConfigured;
+        set => SetProperty(ref _isImuConfigured, value);
+    }
+
+    private bool _isAutoSteerConfigured = true;
+    public bool IsAutoSteerConfigured
+    {
+        get => _isAutoSteerConfigured;
+        set => SetProperty(ref _isAutoSteerConfigured, value);
+    }
+
+    private bool _isMachineConfigured = true;
+    public bool IsMachineConfigured
+    {
+        get => _isMachineConfigured;
+        set => SetProperty(ref _isMachineConfigured, value);
+    }
+}

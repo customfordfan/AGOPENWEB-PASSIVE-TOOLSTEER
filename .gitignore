@@ -1,0 +1,107 @@
+# Build results
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio files
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# JetBrains Rider
+.idea/
+
+# macOS
+.DS_Store
+*.swp
+*~
+
+# RenderDoc capture artifacts (per-machine debug files)
+RenderDoc/
+*.rdc
+*.cap
+
+# NuGet
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+
+# Test Results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+TestResult.xml
+
+# NCrunch
+_NCrunch_*
+.*crunch*.local.xml
+
+# Publish output
+publish/
+
+# Chutzpah Test files
+_Chutzpah*
+
+# .NET Core
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Rider
+*.sln.iml
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Azure Functions
+local.settings.json
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+CLAUDE.local.md
+
+.fake
+.mcp.json
+pat.local
+
+# LSP / tooling per-csproj cache
+*.lscache
+
+# Android signing keystores — NEVER commit. Supplied to CI via secrets.
+*.keystore
+*.jks
+
+# Deployment bundles — build artifacts produced by deploy/*/package.sh.
+deploy/linux/*.tar.gz
+deploy/windows/*.zip
+
+# Apple App Store Connect API keys — never commit
+*.p8
+AuthKey_*.p8
+
+# MSBuild SDK resolver scratch files (dropped next to platform csproj on restore)
+*.SdkResolver.*.proj.Backup.tmp
+.vscode/settings.json
+.vscode/tasks.json
+
+# Tools/harness-runner/runner-compare.sh output
+harness-out/

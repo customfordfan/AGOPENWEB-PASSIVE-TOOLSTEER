@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>14</LangVersion>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The .exe's own icon (Explorer, taskbar); the window icon is set from the same file at run time. -->
+    <ApplicationIcon>Assets\agopenweb.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- Embed git hash + dirty flag into AssemblyInformationalVersion (e.g. "26.2.0+9e92e46" or "26.2.0+9e92e46-dirty") -->
+  <Target Name="SetGitHash" BeforeTargets="InitializeSourceControlInformation;CoreCompile">
+    <Exec Command="git describe --always --dirty" ConsoleToMsBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="SourceRevisionId" />
+    </Exec>
+    <!-- Write hash to a temp file so MSBuild detects changes and doesn't skip CoreCompile -->
+    <WriteLinesToFile File="$(IntermediateOutputPath)git-hash.txt" Lines="$(SourceRevisionId)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <AdditionalCompileInputs Include="$(IntermediateOutputPath)git-hash.txt" />
+      <CustomAdditionalCompileInputs Include="$(IntermediateOutputPath)git-hash.txt" />
+    </ItemGroup>
+  </Target>
+
+  <PropertyGroup>
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
+    <Version>26.7.8</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Window icon for the launcher (Windows + Linux); the macOS bundle carries its own. -->
+    <None Include="Assets\agopenweb.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Assets\Images\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The launcher window: one API over WebView2 (Windows), WKWebView (macOS) and WebKitGTK
+         (Linux; needs libwebkit2gtk-4.1). Photino.Native carries the native library for
+         win/osx/linux on x64 and arm64, and WebView2Loader.dll on Windows. -->
+    <PackageReference Include="Photino.NET" Version="4.0.16" />
+    <!-- Native libSkiaSharp for the server's imagery work (same version as RemoteServer's
+         SkiaSharp). The Linux build is the NoDependencies one: the imagery capture draws no
+         text, so it needs no fontconfig on the daemon's box. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.0" />
+    <!-- Phase 10 headless daemon: Type=notify readiness + journald formatting +
+         SystemdLifetime (SIGTERM) when run under systemd; no-op otherwise. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="9.0.0" />
+    <!-- Windows counterpart: WindowsServiceLifetime (SCM start/stop) + EventLog
+         logging when run as a Windows Service; no-op otherwise (incl. macOS/Linux). -->
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
+    <PackageReference Include="StbImageSharp" Version="2.30.15" />
+    <PackageReference Include="System.IO.Ports" Version="9.0.0" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AgOpenWeb.Models\AgOpenWeb.Models.csproj" />
+    <ProjectReference Include="..\..\Shared\AgOpenWeb.Services\AgOpenWeb.Services.csproj" />
+    <ProjectReference Include="..\..\Shared\AgOpenWeb.ViewModels\AgOpenWeb.ViewModels.csproj" />
+    <ProjectReference Include="..\..\Shared\AgOpenWeb.RemoteServer\AgOpenWeb.RemoteServer.csproj" />
+    <ProjectReference Include="..\..\Shared\AgOpenWeb.RemoteWiring\AgOpenWeb.RemoteWiring.csproj" />
+  </ItemGroup>
+
+  <!-- The ISOBUS virtual terminal (VT card): see Shared/AgOpenWeb.VirtualTerminal. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AgOpenWeb.VirtualTerminal\AgOpenWeb.VirtualTerminal.csproj" />
+  </ItemGroup>
+
+</Project>
