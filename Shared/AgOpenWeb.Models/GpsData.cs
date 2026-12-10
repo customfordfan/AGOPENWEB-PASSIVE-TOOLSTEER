@@ -70,6 +70,16 @@ public class GpsData
     public GpsSentenceType SentenceType { get; set; }
 
     /// <summary>
+    /// UTC time of day in milliseconds (0 to 86,399,999), or -1 if not available.
+    /// </summary>
+    public int UtcTimeOfDayMs { get; set; } = -1;
+
+    /// <summary>
+    /// UTC timestamp in epoch milliseconds.
+    /// </summary>
+    public long UtcEpochMs { get; set; }
+
+    /// <summary>
     /// Timestamp when data was received
     /// </summary>
     public DateTime Timestamp { get; set; } = DateTime.Now;

@@ -17,7 +17,8 @@ public record TrackDto(string Id, string Name, int Type, IReadOnlyList<Vec2Dto> 
 /// name, a display type label (Line/Curve/Path/Contour — derived host-side like native's
 /// TracksDialog), and the active/visible flags. Carries NO points (the manager only
 /// lists/selects); the render geometry rides SceneDto.Tracks.</summary>
-public record TrackInfoDto(int Index, string Name, string Type, bool Active, bool Visible);
+public record TrackInfoDto(int Index, string Name, string Type, bool Active, bool Visible,
+    string? RowSetId = null, string? RowSetName = null);
 
 /// <summary>One row in the Field Builder Headland tab: index into the VM's HeadlandSegments
 /// list, name, a type label (Line/Curve/Boundary), the inward offset (m), and Effective
@@ -62,7 +63,9 @@ public record SceneDto(
     bool ContourLocked, // contour lock on
     IReadOnlyList<IReadOnlyList<Vec2Dto>> GuideLines, // a curve's extra guidelines, built by the host (#450)
     IReadOnlyList<Vec2Dto>? ToolPass, // the centre of the pass shown, where the tool runs: the map draws the tool's width along it
-    bool HeadlandCanUndo); // the Field Builder's headland edits can be undone (#978)
+    bool HeadlandCanUndo, // the Field Builder's headland edits can be undone (#978)
+    IReadOnlyList<IReadOnlyList<Vec2Dto>>? RowPaths = null, // visible inactive individual finite row paths (#292 / #954)
+    bool IsAutoPathRecording = false); // AutoPath source-pass recording active (Phase 3)
 
 /// <summary>A field flag marker: field-local position (m) + display colour hex + name.</summary>
 public record FlagDto(double E, double N, string ColorHex, string Name);
@@ -451,7 +454,16 @@ public record AutoSteerConfigDto(
     int LineWidth, int NudgeDistance, double NextGuidanceTime, int CmPerPixel,
     bool LightbarEnabled, bool SteerBarEnabled, bool GuidanceBarOn,
     // Ref Nudge panel step, cm (moves the reference line; NudgeDistance offsets the guidance line).
-    int RefNudgeDistance);
+    int RefNudgeDistance,
+    // Individual finite row nearest-row acquisition (PR #292 / Issue #954).
+    bool IsAutoSelectRowEnabled = false,
+    double RowCaptureDistance = 1.5,
+    double RowCaptureHeadingDegrees = 30.0,
+    // AutoPath planter / row-unit source-pass geometry (Phase 3).
+    int AutoPathRowCount = 12,
+    double AutoPathRowSpacing = 0.762,
+    double AutoPathRowLateralOffset = 0.0,
+    double AutoPathRowLongitudinalOffset = 0.0);
 
 /// <summary>Screen &amp; Alerts panel (ConfigStore.Display): display toggles, on-screen
 /// buttons, alert sounds, plus the App-Settings device flags (keyboard / start
@@ -567,7 +579,8 @@ public record GpsConfigDto(
     double HeadingFusionWeight,
     bool ReverseDetection,
     bool RtkLostAlarm,
-    int RtkLostAction);  // 0 Warn, 1 Pause AutoSteer
+    int RtkLostAction,  // 0 Warn, 1 Pause AutoSteer
+    int GpsUpdateRate);
 
 /// <summary>Data Sources → Roll tab (ConfigStore.Ahrs).</summary>
 public record RollConfigDto(

@@ -453,6 +453,10 @@
             <label>RTK lost alarm</label><button class="cfg-tgl" data-key="gps.rtkLostAlarm">Off</button>
             <label>Alarm stops AutoSteer</label><button class="cfg-tgl" data-key="gps.rtkLostAction">Off</button>
           </div>
+          <div class="cfg-label" style="margin-top:8px">Receiver</div>
+          <div class="cfg-grid">
+            <label>GPS rate</label><select class="cfg-isel" data-key="gps.gpsUpdateRate"><option value="5">5 Hz</option><option value="10">10 Hz</option><option value="20">20 Hz</option><option value="25">25 Hz</option><option value="30">30 Hz</option><option value="50">50 Hz</option></select>
+          </div>
         </div>
       </div>
     </div>
@@ -1905,6 +1909,7 @@
         <button class="dlg-mode" data-qab="aPlus" title="AB line from current position &amp; heading"><img src="/icons/ABTrackAPlus.png" alt=""><span>A+</span></button>
         <button class="dlg-mode" data-qab="driveAB" title="Drive from A to B"><img src="/icons/ABTrackAB.png" alt=""><span>Drive AB</span></button>
         <button class="dlg-mode" data-qab="recordCurve" title="Drive to record a curve"><img src="/icons/ABTrackCurve.png" alt=""><span>Curve</span></button>
+        <button class="dlg-mode" data-qab="recordRow" title="Drive to record an individual finite row path"><img src="/icons/ABTrackCurve.png" alt=""><span>Row</span></button>
         <!-- Ref side (#345, AgOpenGPS isRefRightSide): a driven line's reference goes to this
              edge of the implement; the reference line is the edge between passes, so a pass
              runs where the tractor drove. Only the driven modes use it, so it sits in their
@@ -1987,6 +1992,31 @@
       </div>
       <div class="trk-head"><span>Track</span><span>Type</span><span>Active</span></div>
       <div id="trk-list" class="trk-list"></div>
+      <div class="trk-rowbar" id="trk-rowbar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0 4px;border-top:1px solid rgba(255,255,255,0.12);font-size:12px;">
+        <button class="dlg-btn" id="trk-nearest-row" data-t2 style="padding:4px 10px;font-size:12px;" title="Select the nearest recorded row within capture distance">Nearest Row</button>
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Automatically select the nearest qualifying row when engaging AutoSteer">
+          <input type="checkbox" id="trk-row-auto" data-t2><span>Auto-select row</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;">
+          <span>Capture (m)</span>
+          <input type="number" id="trk-row-dist" data-t2 min="0.25" max="25" step="0.25" style="width:58px;padding:2px 4px;">
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;">
+          <span>Heading (°)</span>
+          <input type="number" id="trk-row-hdg" data-t2 min="5" max="85" step="5" style="width:52px;padding:2px 4px;">
+        </label>
+      </div>
+      <div class="trk-apbar" id="trk-apbar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0 4px;border-top:1px solid rgba(255,255,255,0.12);font-size:12px;">
+        <button class="dlg-btn" id="trk-ap-toggle" data-t2 style="padding:4px 10px;font-size:12px;" title="Record all planter/implement rows automatically while sections are active">Record AutoPath</button>
+        <label style="display:inline-flex;align-items:center;gap:4px;">
+          <span>Rows</span>
+          <input type="number" id="trk-ap-rows" data-t2 min="1" max="96" step="1" style="width:50px;padding:2px 4px;">
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;">
+          <span>Spacing (m)</span>
+          <input type="number" id="trk-ap-spacing" data-t2 min="0.1" max="5" step="0.01" style="width:62px;padding:2px 4px;">
+        </label>
+      </div>
       <div class="dlg-buttons"><button id="dlg-tracks-close" class="dlg-btn dlg-cancel">Close</button></div>
     </div>
     <!-- Flag list — colour/rename/locate/delete. -->

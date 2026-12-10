@@ -195,23 +195,37 @@ public partial class MainViewModel
             AddCurvePoint(pivotE, pivotN, pivotHeading);
         }
 
+        // AutoPath source-pass recording (Phase 3): sample implement pose + active sections
+        if (_autoPathRecorder.IsRecording)
+        {
+            SampleAutoPathSourcePass();
+        }
+
         // Add contour point if contour recording is active
         if (IsRecordingContour)
         {
             AddContourPoint(pivotE, pivotN, pivotHeading);
         }
 
-        // Log elevation data if enabled (#120)
+        // Log elevation data if enabled (#120) — Tractor only (Hard Rule #6)
         if (_configStore.Display.ElevationLogEnabled && IsFieldOpen)
         {
             _elevationLogService.IsEnabled = true;
             var config = _configStore;
+            double logLat = data.CurrentPosition.Latitude;
+            double logLon = data.CurrentPosition.Longitude;
+            if (hasPivot && State.Field.LocalPlane is { } fieldPlane)
+            {
+                var groundWgs = fieldPlane.ConvertGeoCoordToWgs84(new GeoCoord(pivotN, pivotE));
+                logLat = groundWgs.Latitude;
+                logLon = groundWgs.Longitude;
+            }
             _elevationLogService.LogPoint(
-                data.CurrentPosition.Latitude, data.CurrentPosition.Longitude,
+                logLat, logLon,
                 data.CurrentPosition.Altitude, config.Vehicle.AntennaHeight,
                 data.FixQuality,
-                posEasting, posNorthing, data.CurrentPosition.Heading,
-                RollDegrees);
+                pivotE, pivotN, pivotHeading,
+                RollDegrees, data.ImuPitch);
         }
 
         // Add recorded path point if path recording is active
@@ -408,8 +422,8 @@ public partial class MainViewModel
         _gpsPipelineService.SetHeadlandLine(State.Field.HeadlandLine);
         SyncFieldContextToSectionControl();
         _gpsPipelineService.SetDriftCompensation(State.Field.DriftEasting, State.Field.DriftNorthing);
-        // Never arm U-turns on a closed/polygon track, regardless of the toggle (#421).
-        _gpsPipelineService.SetYouTurnEnabled(IsYouTurnEnabled && !IsActiveTrackClosed);
+        // Never arm U-turns on a closed/polygon track or individual finite row (#421, #954).
+        _gpsPipelineService.SetYouTurnEnabled(IsYouTurnEnabled && !IsYouTurnDisallowed);
         SyncYouTurnConfigToPipeline();
     }
 
