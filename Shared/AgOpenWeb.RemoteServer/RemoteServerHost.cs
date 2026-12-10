@@ -267,6 +267,13 @@ public sealed class RemoteServerHost
     }
     private Func<bool>? _headlandCanUndoProvider;
 
+    public Func<bool>? AutoPathRecordingProvider
+    {
+        get => _broadcaster?.Projector.AutoPathRecordingProvider;
+        set { _autoPathRecordingProvider = value; if (_broadcaster is not null) _broadcaster.Projector.AutoPathRecordingProvider = value; }
+    }
+    private Func<bool>? _autoPathRecordingProvider;
+
     /// <summary>Host-supplied projector for the generated tram lines (rides the Scene frame).
     /// Set after <see cref="StartAsync"/>.</summary>
     public Func<IReadOnlyList<IReadOnlyList<Vec2Dto>>>? TramLinesProvider
@@ -349,6 +356,7 @@ public sealed class RemoteServerHost
         _broadcaster.ViewPrefsProvider = _viewPrefsProvider;
         _broadcaster.Projector.HeadlandSegsProvider = _headlandSegsProvider;
         _broadcaster.Projector.HeadlandCanUndoProvider = _headlandCanUndoProvider;
+        _broadcaster.Projector.AutoPathRecordingProvider = _autoPathRecordingProvider;
         _broadcaster.Projector.HeadingChartProvider = _headingChartProvider;
         _broadcaster.Projector.GpsSourceProvider = _gpsSourceProvider;
         _broadcaster.Projector.IsobusProvider = _isobusProvider;

@@ -468,6 +468,45 @@ public class ToolConfig : ObservableObject
         set => SetProperty(ref _isSteerSwitchManualSections, value);
     }
 
+    // AutoPath planter / row-unit geometry (Phase 3 of PR #292 / Issue #954)
+    public const int DefaultAutoPathRowCount = 12;
+    public const double DefaultAutoPathRowSpacing = 0.762; // 30 inches in metres
+
+    private int _autoPathRowCount = DefaultAutoPathRowCount;
+    /// <summary>Number of individual crop rows planted/worked per pass by this implement.</summary>
+    public int AutoPathRowCount
+    {
+        get => _autoPathRowCount;
+        set => SetProperty(ref _autoPathRowCount, Math.Clamp(value, 1, 96));
+    }
+
+    private double _autoPathRowSpacing = DefaultAutoPathRowSpacing;
+    /// <summary>Centre-to-centre spacing between adjacent crop rows, in metres.</summary>
+    public double AutoPathRowSpacing
+    {
+        get => _autoPathRowSpacing;
+        set => SetProperty(ref _autoPathRowSpacing,
+            double.IsFinite(value) ? Math.Clamp(value, 0.1, 5.0) : DefaultAutoPathRowSpacing);
+    }
+
+    private double _autoPathRowLateralOffset;
+    /// <summary>Lateral offset (y_0, metres, + = right) of the row-unit array centre from the implement centre.</summary>
+    public double AutoPathRowLateralOffset
+    {
+        get => _autoPathRowLateralOffset;
+        set => SetProperty(ref _autoPathRowLateralOffset,
+            double.IsFinite(value) ? Math.Clamp(value, -5.0, 5.0) : 0.0);
+    }
+
+    private double _autoPathRowLongitudinalOffset;
+    /// <summary>Longitudinal offset (x_0, metres, + = forward) of the row units from the implement working point.</summary>
+    public double AutoPathRowLongitudinalOffset
+    {
+        get => _autoPathRowLongitudinalOffset;
+        set => SetProperty(ref _autoPathRowLongitudinalOffset,
+            double.IsFinite(value) ? Math.Clamp(value, -10.0, 10.0) : 0.0);
+    }
+
     /// <summary>
     /// Gets the current tool type as a string for display
     /// </summary>

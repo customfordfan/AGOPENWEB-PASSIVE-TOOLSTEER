@@ -95,7 +95,7 @@ public static partial class RemoteServerWiring
                             // Starting a line or path turns contour off first, like AgOpenGPS's
                             // track / AB+ / draw / record / path Go buttons (#110).
                             if (vm.IsContourModeOn && cmd is "track.activate" or "track.aPlus" or "track.latLonHeading" or "track.latLonAB" or "track.latLonPivot" or "track.drawStraight"
-                                    or "track.drawCurve" or "track.recordCurve" or "track.recordPivot" or "track.driveAB" or "recpath.play")
+                                    or "track.drawCurve" or "track.recordCurve" or "track.recordPivot" or "track.recordRow" or "track.selectNearestRow" or "track.driveAB" or "recpath.play")
                                 vm.ToggleContourModeCommand?.Execute(null);
 
                             // Sim ids that set a property or carry an arg (all Tier-1,
@@ -366,6 +366,21 @@ public static partial class RemoteServerWiring
                                     }
                                     return;
                                 }
+                                case "autopath.start":
+                                    vm.StartAutoPathRecordingCommand?.Execute(string.IsNullOrWhiteSpace(arg) ? null : arg.Trim());
+                                    return;
+                                case "autopath.stop":
+                                    vm.StopAutoPathRecordingCommand?.Execute(null);
+                                    return;
+                                case "autopath.setVisible": // arg = "rowSetId,0|1"
+                                {
+                                    var vp = arg.Split(',');
+                                    if (vp.Length == 2) vm.SetRowSetVisibleCommand?.Execute((vp[0], vp[1] == "1"));
+                                    return;
+                                }
+                                case "autopath.deleteSet": // arg = "rowSetId"
+                                    vm.DeleteRowSetCommand?.Execute(arg);
+                                    return;
                                 case "headland.fromMapPoints": // Field Builder stage 2. arg =
                                 {                              // "<line|curve>,offset,e1,n1,e2,n2"
                                     var hp = arg.Split(',');   // (m). Host snaps to boundary +
@@ -811,6 +826,8 @@ public static partial class RemoteServerWiring
                                 "track.driveAB" => vm.StartDriveABCommand,
                                 "track.recordCurve" => vm.StartCurveRecordingCommand,
                                 "track.recordPivot" => vm.StartPivotRecordingCommand,
+                                "track.recordRow" => vm.StartRowRecordingCommand,
+                                "track.selectNearestRow" => vm.SelectNearestRowCommand,
                                 "track.finishCurve" => vm.FinishCurveRecordingCommand,
                                 "track.setABGps" => vm.SetABPointCommand,
                                 // Tracks manager toolbar (act on the active/selected track).
@@ -1113,6 +1130,7 @@ public static partial class RemoteServerWiring
                     };
 
                     server.HeadlandCanUndoProvider = () => vm.CanUndoHeadland; // #978
+                    server.AutoPathRecordingProvider = () => vm.IsAutoPathRecording; // Phase 3 (#292 / #954)
                     server.HeadlandSegsProvider = () =>
                     {
                         var segs = vm.HeadlandSegments;

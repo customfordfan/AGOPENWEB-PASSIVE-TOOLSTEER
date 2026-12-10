@@ -478,6 +478,13 @@ public static class WireCodec
         w.Write(a.LineWidth); w.Write(a.NudgeDistance); w.Write(a.NextGuidanceTime); w.Write(a.CmPerPixel);
         DB(a.LightbarEnabled); DB(a.SteerBarEnabled); DB(a.GuidanceBarOn);
         w.Write(a.RefNudgeDistance); // i32 — Ref Nudge panel step, cm
+        DB(a.IsAutoSelectRowEnabled);
+        w.Write(a.RowCaptureDistance);
+        w.Write(a.RowCaptureHeadingDegrees);
+        w.Write(a.AutoPathRowCount);
+        w.Write(a.AutoPathRowSpacing);
+        w.Write(a.AutoPathRowLateralOffset);
+        w.Write(a.AutoPathRowLongitudinalOffset);
         return ms.ToArray();
     }
 
@@ -574,6 +581,8 @@ public static class WireCodec
             WriteStr(w, ti.Type); // display label (Line/Curve/Path/Contour)
             w.Write((byte)(ti.Active ? 1 : 0));
             w.Write((byte)(ti.Visible ? 1 : 0));
+            WriteStr(w, ti.RowSetId ?? "");
+            WriteStr(w, ti.RowSetName ?? "");
         }
 
         // Field Builder Headland-tab segment list — appended at the end of the Scene frame
@@ -618,6 +627,11 @@ public static class WireCodec
         foreach (var line in s.GuideLines) WritePts(w, line);
         WriteOptPts(w, s.ToolPass);
         w.Write((byte)(s.HeadlandCanUndo ? 1 : 0));               // #978
+        var rows = s.RowPaths;
+        w.Write(rows?.Count ?? 0);                                // #292 / #954
+        if (rows != null)
+            foreach (var line in rows) WritePts(w, line);
+        w.Write((byte)(s.IsAutoPathRecording ? 1 : 0));           // Phase 3
 
         return ms.ToArray();
     }

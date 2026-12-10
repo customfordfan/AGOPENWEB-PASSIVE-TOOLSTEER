@@ -108,7 +108,7 @@ window.RemoteTransport = {
             : null;
           const tlc = i32(); const trackList = new Array(tlc);
           for (let k = 0; k < tlc; k++)
-            trackList[k] = { index: i32(), name: str(), type: str(), active: !!u8(), visible: !!u8() };
+            trackList[k] = { index: i32(), name: str(), type: str(), active: !!u8(), visible: !!u8(), rowSetId: str(), rowSetName: str() };
           const hsc = i32(); const headlandSegs = new Array(hsc);
           for (let k = 0; k < hsc; k++)
             headlandSegs[k] = { index: i32(), name: str(), type: str(), offset: f64(), effective: !!u8(), editLine: pts(), endA: { e: f32(), n: f32() }, endB: { e: f32(), n: f32() } };
@@ -126,11 +126,14 @@ window.RemoteTransport = {
           for (let k = 0; k < glc; k++) guideLines[k] = pts();
           const toolPass = optPts();
           const headlandCanUndo = !!u8(); // #978
+          const rwc = i32(); const rowPaths = new Array(rwc); // #292 / #954
+          for (let k = 0; k < rwc; k++) rowPaths[k] = pts();
+          const isAutoPathRecording = !!u8(); // Phase 3
           handlers.onScene && handlers.onScene({
             version, originLat, originLon, fieldName, hasField, boundaries, boundaryInner, tracks,
             headland, guidanceLine, toolSections, uTurnPath, nextTrack, flags, imagery, trackList,
             headlandSegs, tramSystems, tramLines, recordedPaths, contourStrips, contourRef, contourLocked,
-            guideLines, toolPass, headlandCanUndo,
+            guideLines, toolPass, headlandCanUndo, rowPaths, isAutoPathRecording,
           });
           break;
         }
@@ -439,6 +442,8 @@ window.RemoteTransport = {
             manualTurnsEnabled: !!u8(), manualTurnsSpeed: f64(), minSteerSpeed: f64(), maxSteerSpeed: f64(),
             lineWidth: i32(), nudgeDistance: i32(), nextGuidanceTime: f64(), cmPerPixel: i32(),
             lightbarEnabled: !!u8(), steerBarEnabled: !!u8(), guidanceBarOn: !!u8(), refNudgeDistance: i32(),
+            isAutoSelectRowEnabled: !!u8(), rowCaptureDistance: f64(), rowCaptureHeadingDegrees: f64(),
+            autoPathRowCount: i32(), autoPathRowSpacing: f64(), autoPathRowLateralOffset: f64(), autoPathRowLongitudinalOffset: f64(),
           };
           handlers.onConfig && handlers.onConfig({ vehicle, gps, roll, tool, uturn, tram, machine, display, autosteer });
           break;

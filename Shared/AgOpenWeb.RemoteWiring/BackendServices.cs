@@ -90,6 +90,9 @@ public static class BackendServices
 
         // Guidance algorithm services
         services.AddSingleton<ITrackGuidanceService, TrackGuidanceService>();
+        services.AddSingleton<IRowSelectionService, RowSelectionService>();
+        services.AddSingleton<IImplementPoseSource, ToolPositionImplementPoseSource>();
+        services.AddSingleton<IAutoPathRecorderService, AutoPathRecorderService>();
 
         // AutoSteer pipeline service (zero-copy GPS→PGN path)
         services.AddSingleton<IAutoSteerService, AutoSteerService>();
