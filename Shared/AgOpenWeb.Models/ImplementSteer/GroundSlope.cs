@@ -62,4 +62,29 @@ public readonly record struct GroundSlope(
             rollDeg * (Math.PI / 180.0),
             pitchDeg * (Math.PI / 180.0));
     }
+
+    /// <summary>
+    /// Converts this slope along <paramref name="headingRad"/> back into world-frame
+    /// elevation partial derivatives (dZ/dE, dZ/dN).
+    /// </summary>
+    public (double DzDe, double DzDn) ToWorldGradient(double headingRad)
+    {
+        return ToWorldGradient(headingRad, CrossSlopeRad, GradeRad);
+    }
+
+    /// <summary>
+    /// Converts vehicle roll (+ right side down) and pitch (+ nose up) along <paramref name="headingRad"/>
+    /// (clockwise from North) into world-frame elevation partial derivatives (dZ/dE, dZ/dN).
+    /// </summary>
+    public static (double DzDe, double DzDn) ToWorldGradient(double headingRad, double rollRad, double pitchRad)
+    {
+        double sinH = Math.Sin(headingRad);
+        double cosH = Math.Cos(headingRad);
+        double slopeFwd = Math.Tan(pitchRad);
+        double slopeRight = -Math.Tan(rollRad);
+
+        double dzDe = slopeFwd * sinH + slopeRight * cosH;
+        double dzDn = slopeFwd * cosH - slopeRight * sinH;
+        return (dzDe, dzDn);
+    }
 }

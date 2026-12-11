@@ -80,8 +80,8 @@ $$\beta_I \approx k_g \sin\gamma_{cross} + k_c v^2 \kappa + k_p \sin\gamma_{grad
 |---|---|---|---|
 | **1** | **Clear the ground** *(Done)* | Remove move-the-line option; ground-level elevation logging with roll and pitch. | Tests pass; no trace of move-the-line; simulated side-hill elevation lands under wheels within 2 cm. |
 | **2** | **Simulator that slides** *(Done)* | Every implement type sliding (tire and opener side force, gravity, downhill push, loose ground, hidden soil bias); receivers at 10, 20, 50 Hz; with and without implement roll; SW Iowa terrace field; 100x real-time standalone loop. | Simulated slip resembles recorded implement GPS logs and Cariou et al. (2010) dynamics; 45 unit/scenario tests pass; speed multiplier >= 100x. |
-| **3** | **Ground ahead** *(Next)* | Terrain surface, tractor-track memory, live map check, borrowed roll. | Map slope within 1° of IMU on 90% of mapped field; borrowed-roll error matches simulator. |
-| **4** | **Estimator** | Kalman filter, joint angles from receivers, steering slip. | Implement 1 s ahead within 3 cm on straights; $\eta$ within 5% in sand. |
+| **3** | **Ground ahead** *(Done)* | Terrain surface, tractor-track memory, live map check, borrowed roll. | Map slope within 1° of IMU on 90% of mapped field; borrowed-roll error matches simulator. |
+| **4** | **Estimator** *(Next)* | Kalman filter, joint angles from receivers, steering slip. | Implement 1 s ahead within 3 cm on straights; $\eta$ within 5% in sand. |
 | **5** | **MPC on lines** | Solver, cost, Pure Pursuit model, curvature and tractor-track preview. | Under 2 ms per solve; beats tractor-only guidance on implement error in every scenario and fix rate. |
 | **6** | **Map preview** | Map slopes in the prediction. | Beats Phase 5 on terraces; no worse with wrong map. |
 | **7** | **Learning on the job** | Online linear model, trust gate, scoring. | Closes most of gap to hidden truth in one simulated field; badly steering tractor leaves implement model unchanged. |
