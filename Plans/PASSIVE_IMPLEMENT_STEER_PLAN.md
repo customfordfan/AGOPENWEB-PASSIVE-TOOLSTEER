@@ -83,7 +83,7 @@ $$\beta_I \approx k_g \sin\gamma_{cross} + k_c v^2 \kappa + k_p \sin\gamma_{grad
 | **3** | **Ground ahead** *(Done)* | Terrain surface, tractor-track memory, live map check, borrowed roll. | Map slope within 1° of IMU on 90% of mapped field; borrowed-roll error matches simulator. |
 | **4** | **Estimator** *(Next)* | Kalman filter, joint angles from receivers, steering slip. | Implement 1 s ahead within 3 cm on straights; $\eta$ within 5% in sand. |
 | **5** | **MPC on lines** | Solver, cost, Pure Pursuit model, curvature and tractor-track preview. | Under 2 ms per solve; beats tractor-only guidance on implement error in every scenario and fix rate. |
-| **6** | **Map preview** | Map slopes in the prediction. | Beats Phase 5 on terraces; no worse with wrong map. |
+| **6** | **Map preview & healing** | Map slopes in the prediction; auto-update/heal terrain grid when divergence is detected so future passes and field operations use the latest ground profile. | Beats Phase 5 on terraces; no worse with wrong map; newly cut terraces or ditches auto-update on subsequent passes. |
 | **7** | **Learning on the job** | Online linear model, trust gate, scoring. | Closes most of gap to hidden truth in one simulated field; badly steering tractor leaves implement model unchanged. |
 | **8** | **Integration on lines** | Supervisor, every stop, setting, screen, full rig with real GPS cycle and implement port. | All simulator targets met; every stop triggered in a test. |
 | **9** | **Everywhere else** | U-turns, way onto a pass, S beside fence, recorded paths, contour. | Turn targets met; existing guards still fire. |
