@@ -35,7 +35,7 @@ Steer the tractor so the implement's working point stays on the target path, for
 
 ### Learning and Data
 - Works out of the box on an undriven field from physics alone.
-- Learns during work, kept per vehicle and tool pair.
+- Learns during work, kept per vehicle and tool pair (persisted per unique tractor + implement combination, so swapping tools or tractors never contaminates learned steering or slip characteristics).
 - Tractor steering misses are never learned as implement slip.
 - Learned model is bounded; falls back to physics where unsure.
 - Elevation logged from tractor receiver only at ground level using roll and pitch.
@@ -84,7 +84,7 @@ $$\beta_I \approx k_g \sin\gamma_{cross} + k_c v^2 \kappa + k_p \sin\gamma_{grad
 | **4** | **Estimator** *(Next)* | Kalman filter, joint angles from receivers, steering slip. | Implement 1 s ahead within 3 cm on straights; $\eta$ within 5% in sand. |
 | **5** | **MPC on lines** | Solver, cost, Pure Pursuit model, curvature and tractor-track preview. | Under 2 ms per solve; beats tractor-only guidance on implement error in every scenario and fix rate. |
 | **6** | **Map preview & healing** | Map slopes in the prediction; auto-update/heal terrain grid when divergence is detected so future passes and field operations use the latest ground profile. | Beats Phase 5 on terraces; no worse with wrong map; newly cut terraces or ditches auto-update on subsequent passes. |
-| **7** | **Learning on the job** | Online linear model, trust gate, scoring. | Closes most of gap to hidden truth in one simulated field; badly steering tractor leaves implement model unchanged. |
+| **7** | **Learning on the job** | Online linear model, trust gate, scoring; persisted per unique tractor-implement pairing profile. | Closes most of gap to hidden truth in one simulated field; badly steering tractor leaves implement model unchanged; swapping rigs loads matching profile cleanly. |
 | **8** | **Integration on lines** | Supervisor, every stop, setting, screen, full rig with real GPS cycle and implement port. | All simulator targets met; every stop triggered in a test. |
 | **9** | **Everywhere else** | U-turns, way onto a pass, S beside fence, recorded paths, contour. | Turn targets met; existing guards still fire. |
 | **10** | **Field trials** | Flat, side hill at 5 mph, planting speed, then turns and contour. | Matches simulator; no stop without a clear reason. |
